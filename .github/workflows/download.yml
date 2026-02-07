@@ -1,0 +1,35 @@
+name: Download kartoza/geoserver ARM64 as tar
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'GeoServer version tag (e.g., 2.28.2)'
+        required: true
+        default: '2.28.2'
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up QEMU for ARM64 emulation
+        uses: docker/setup-qemu-action@v3
+
+      - name: Pull kartoza/geoserver (ARM64)
+        run: |
+          VERSION=${{ github.event.inputs.version }}
+          echo "Pulling kartoza/geoserver:$VERSION for linux/arm64..."
+          docker pull --platform linux/arm64 kartoza/geoserver:$VERSION
+
+      - name: Save to tar
+        run: |
+          VERSION=${{ github.event.inputs.version }}
+          FILE="kartoza_geoserver_${VERSION}_arm64.tar"
+          docker save kartoza/geoserver:$VERSION -o $FILE
+          echo "✅ Saved as $FILE"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: geoserver-arm64-tar
+          path: '*.tar'
